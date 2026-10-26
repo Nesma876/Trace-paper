@@ -1,0 +1,5 @@
+• One-step accuracy did not determine recursive simulation suitability.
+• Temporal-change error improved while physiological variability contracted.
+• Model preference varied across clinical observation-density groups.
+• Transformer and RSSM were unresolved for 48-h state fidelity.
+• Metric-dependent findings persisted across two hospital systems.
