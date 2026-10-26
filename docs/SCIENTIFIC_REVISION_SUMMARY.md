@@ -11,7 +11,7 @@
 - Added the long-horizon representativeness limitation: common 48-hour support contains 473 of 3,127 locked-test patients and may not represent shorter ICU stays.
 - Preserved the distinction between hospital-system transportability within PhysioNet 2019 and independent external validation.
 - Revised the ethics wording so it does not invent an approval, waiver, or institutional determination.
-- Recorded `https://github.com/Nesma876/Trace-paper` as the author-designated canonical repository without making an unverified claim of public visibility.
+- Published the redistribution-cleared reproducibility repository at `https://github.com/Nesma876/Trace-paper`; raw records, patient-level derivatives, split assignments, and original checkpoints remain excluded.
 
 ## Provenance of the added descriptive table
 
