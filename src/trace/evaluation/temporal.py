@@ -32,4 +32,3 @@ def evaluate_rollouts(model: Any, sequences: dict[str, list[dict[str, Any]]], ho
         for row in rows:
             row["temporal_retention"] = one / row["mae"] if row["mae"] else float("nan")
     return rows
-

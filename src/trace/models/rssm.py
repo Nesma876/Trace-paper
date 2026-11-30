@@ -2,4 +2,3 @@
 
 class LatentStateSpaceModel:
     """Placeholder for an RSSM-style world model."""
-

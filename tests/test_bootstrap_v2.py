@@ -9,4 +9,3 @@ def test_bootstrap_ci_nonzero_for_variable_values() -> None:
 def test_bootstrap_ci_zero_for_constant_values() -> None:
     low, high = bootstrap_ci([3, 3, 3, 3, 3], n_bootstrap=500, seed=1)
     assert low == high == 3
-

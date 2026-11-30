@@ -1,136 +1,145 @@
-#!/usr/bin/env python3
-"""Generate the five TRACE ISWA figures from frozen, adjudicated V4 tables only."""
-from __future__ import annotations
-
+"""Regenerate the R6bis vector figures from verified aggregate tables."""
 import csv
 from pathlib import Path
-
+import matplotlib
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import numpy as np
-from matplotlib.backends.backend_pdf import PdfPages
 from matplotlib.patches import FancyBboxPatch
+from matplotlib.lines import Line2D
 
-ROOT = Path(__file__).resolve().parents[3]
-OUT = Path(__file__).resolve().parents[1] / "figures"
-MODELS = ["linear_ar", "gru", "transformer", "rssm"]
-LABEL = {"linear_ar": "Linear AR", "gru": "GRU", "transformer": "Transformer", "rssm": "RSSM"}
-COLOR = {"linear_ar": "#64748b", "gru": "#0f766e", "transformer": "#2563eb", "rssm": "#c2410c"}
-HORIZONS = [4, 12, 24, 48]
-
-
-def rows(path: Path) -> list[dict[str, str]]:
-    with path.open(newline="", encoding="utf-8") as handle:
-        return list(csv.DictReader(handle))
+HERE = Path(__file__).resolve().parent
+OUT = HERE.parent / "figures"
+COLORS = {"linear_ar": "#0072B2", "gru": "#009E73", "transformer": "#D55E00",
+          "rssm": "#7A5195", "persistence": "#222222"}
+NAMES = {"linear_ar": "AR", "gru": "GRU", "transformer": "Transformer",
+         "rssm": "RSSM", "persistence": "Persistence"}
+SETS = {"internal": "Set A", "external": "Set B"}
+HOURS = (4, 12, 24, 48)
 
 
-def style() -> None:
-    plt.rcParams.update({
-        "font.family": "DejaVu Sans", "font.size": 9, "axes.titlesize": 10,
-        "axes.labelsize": 9, "legend.fontsize": 8, "figure.dpi": 160,
-        "pdf.fonttype": 42, "ps.fonttype": 42, "axes.spines.top": False,
-        "axes.spines.right": False,
-    })
+def read(name):
+    with (HERE.parent / 'results' / name).open(encoding="utf-8-sig", newline="") as stream:
+        return list(csv.DictReader(stream))
 
 
-def save(fig: plt.Figure, name: str) -> None:
-    fig.savefig(OUT / name, bbox_inches="tight", facecolor="white")
+def save(fig, name):
+    fig.savefig(OUT / (name + ".pdf"), metadata={"CreationDate": None})
     plt.close(fig)
 
 
-def figure1() -> None:
-    fig, ax = plt.subplots(figsize=(10.5, 4.2)); ax.axis("off")
-    boxes = [
-        (0.02, 0.58, 0.16, 0.25, "PhysioNet 2019\nSet A", "20,336 patients"),
-        (0.23, 0.58, 0.18, 0.25, "Train / validation", "14,198 / 3,011\nselection by 1-step NLL"),
-        (0.46, 0.58, 0.18, 0.25, "Locked Set A test", "3,127 patients\ncommon 48 h support"),
-        (0.69, 0.58, 0.18, 0.25, "Held-out Set B", "20,000 patients\nunchanged evaluation"),
-        (0.25, 0.10, 0.50, 0.25, "TRACE evaluation axes", "Predictive fit | recursive state | temporal change\nconditional intervals | observation density"),
+def framework():
+    fig, ax = plt.subplots(figsize=(8.8, 5.0), layout="constrained")
+    ax.set(xlim=(0, 1), ylim=(0, 1))
+    ax.axis("off")
+    rows = [
+        (.94, .09, "Partially observed clinical trajectories", "Patient histories · forecast origins · observed target masks"),
+        (.77, .11, "Forecast representations", "Recursive means     |     Sampled path distributions     |     Persistence"),
+        (.58, .16, "Five TRACE evaluation axes", "One-step fit     |     Endpoint state fidelity     |     Temporal fidelity\nConditional uncertainty and sample scores     |     Observation-density sensitivity"),
+        (.36, .14, "Paired inference and robustness", "Common support · patient and seed pairing\nCohort rules · aggregation · held-out hospital system"),
+        (.16, .11, "Multidimensional evaluation profile", "Scores · contrasts · intervals · contributing patients and observations"),
     ]
-    for x, y, w, h, title, sub in boxes:
-        patch = FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.012", lw=1.2,
-                               ec="#334155", fc="#f8fafc")
-        ax.add_patch(patch); ax.text(x+w/2, y+h*0.66, title, ha="center", va="center", weight="bold")
-        ax.text(x+w/2, y+h*0.29, sub, ha="center", va="center", color="#475569", fontsize=8)
-    for a, b in [((0.18, .705), (.23, .705)), ((.41, .705), (.46, .705)), ((.64, .705), (.69, .705))]:
-        ax.annotate("", xy=b, xytext=a, arrowprops=dict(arrowstyle="->", lw=1.4, color="#334155"))
-    ax.annotate("", xy=(.5, .35), xytext=(.55, .58), arrowprops=dict(arrowstyle="->", lw=1.4, color="#334155"))
-    ax.text(.5, .96, "TRACE evaluation protocol", ha="center", va="top", fontsize=14, weight="bold")
-    ax.text(.5, .015, "No treatment-action channel; observational trajectory evaluation only", ha="center", color="#64748b")
-    save(fig, "pipeline.pdf")
+    for i, (y, h, heading, body) in enumerate(rows):
+        bg = "#E6F0F5" if i % 2 == 0 else "#F1F4F6"
+        ax.add_patch(FancyBboxPatch((.08, y-h/2), .84, h, boxstyle="round,pad=.012",
+                                   ec="#355268", fc=bg, lw=1.15))
+        ax.text(.5, y+.025, heading, ha="center", va="center", fontsize=12, weight="bold", color="#16334A")
+        ax.text(.5, y-.025, body, ha="center", va="center", fontsize=9.4, color="#233746")
+        if i < len(rows)-1:
+            next_y, next_h = rows[i+1][:2]
+            ax.annotate("", (.5, next_y+next_h/2+.013), (.5, y-h/2-.013),
+                        arrowprops=dict(arrowstyle="-|>", color="#355268", lw=1.1))
+    save(fig, "framework")
 
 
-def state_panel(ax, table: Path, title: str) -> None:
-    data = rows(table)
-    for model in MODELS:
-        ys=[]; lo=[]; hi=[]
-        for h in HORIZONS:
-            r=next(x for x in data if x["model"]==model and x["dimension"]==f"{h}h_state")
-            y=float(r["mean"]); ys.append(y); lo.append(y-float(r["ci_low"])); hi.append(float(r["ci_high"])-y)
-        ax.errorbar(HORIZONS, ys, yerr=np.array([lo,hi]), marker="o", capsize=2.5,
-                    lw=1.5, color=COLOR[model], label=LABEL[model])
-    ax.set(title=title, xlabel="Forecast horizon (hours)", ylabel="Normalized MacroMAE", xticks=HORIZONS)
-    ax.grid(alpha=.18); ax.legend(frameon=False)
+def forest():
+    data = read("deterministic/adjusted_48h_comparisons.csv")
+    fig, axes = plt.subplots(2, 2, figsize=(8.8, 5.9), width_ratios=(1.6, 1), layout="constrained")
+    for row, (metric, label) in enumerate((("state_mae", "Endpoint State MacroMAE"),
+                                            ("dynamic_mae", "Rollout DynamicMAE"))):
+        for col, models in enumerate((("gru", "transformer", "rssm"), ("linear_ar",))):
+            ax = axes[row, col]
+            for idx, model in enumerate(models):
+                for j, part in enumerate(SETS):
+                    record, = [r for r in data if (r["metric"], r["model"], r["partition"]) == (metric, model, part)]
+                    y = idx + (j-.5)*.26
+                    lo, hi, score = (float(record[x]) for x in ("adjusted_low", "adjusted_high", "difference"))
+                    ax.hlines(y, lo, hi, lw=1.7, color=COLORS[model])
+                    ax.scatter(score, y, marker=("s", "o")[j], color=COLORS[model], s=28, zorder=3)
+            ax.set_yticks(range(len(models)), [NAMES[m] for m in models])
+            ax.set_ylim(len(models)-.45, -.55)
+            ax.grid(axis="x", alpha=.25)
+            ax.set_title(label + (" · neural models" if col == 0 else " · AR"), fontsize=10)
+            ax.spines[["top", "right", "left"]].set_visible(False)
+            ax.tick_params(axis="y", length=0)
+    fig.supxlabel("Learned minus persistence (normalized units). Positive favors persistence.", fontsize=10)
+    handles = [Line2D([], [], color=".2", marker=m, linestyle="none", label=s)
+               for m,s in (("s","Set A"),("o","Set B"))]
+    fig.legend(handles=handles, loc="outside upper center", ncols=2, frameon=False)
+    save(fig, "forest")
 
 
-def figure2() -> None:
-    fig, axes=plt.subplots(1,2,figsize=(10.5,4.1),sharex=True)
-    state_panel(axes[0], ROOT/"outputs/v4_internal/tables/bootstrap_intervals.csv", "Locked Set A")
-    state_panel(axes[1], ROOT/"outputs/v4_external/tables/bootstrap_intervals.csv", "Held-out Set B")
-    fig.suptitle("Recursive rollout fidelity", weight="bold"); fig.tight_layout()
-    save(fig,"figure2_rollout_fidelity.pdf")
+def probabilistic():
+    data = read("probabilistic/probabilistic_results.csv")
+    fig, axes = plt.subplots(4, 2, figsize=(8.4, 8.0), layout="constrained")
+    handles = {}
+    for j, (part, metric) in enumerate((p, q) for p in SETS for q in ("crps", "energy")):
+        for i, models in enumerate((("gru", "transformer", "rssm", "persistence"),
+                                    ("linear_ar", "persistence"))):
+            ax = axes[j, i]
+            for offset, model in enumerate(models):
+                arr = sorted((r for r in data if (r["partition"], r["metric"], r["model"])
+                              == (part, metric, model)), key=lambda r: int(r["horizon"]))
+                vals = [float(r["score"]) for r in arr]
+                low = [max(0, v-float(r["ci_low"])) for v, r in zip(vals, arr)]
+                high = [max(0, float(r["ci_high"])-v) for v, r in zip(vals, arr)]
+                handles[model] = ax.errorbar([h+.6*(offset-(len(models)-1)/2) for h in HOURS],
+                             vals, yerr=[low, high], color=COLORS[model],
+                             marker={"linear_ar":"^","gru":"o","transformer":"s","rssm":"D","persistence":"x"}[model],
+                             ls="--" if model == "persistence" else "-", ms=3.2, lw=1.1, capsize=1.8)
+            ax.set_xticks(HOURS)
+            ax.spines[["top", "right"]].set_visible(False)
+            ax.set_title(f'{SETS[part]} · {"CRPS" if metric=="crps" else "Masked energy"}'
+                         + (" · AR scale" if i else ""), fontsize=10)
+            if j == 3:
+                ax.set_xlabel("Horizon (hours)", fontsize=9)
+            if i == 0:
+                ax.set_ylabel("Normalized score")
+    fig.legend([handles[m] for m in NAMES], [NAMES[m] for m in NAMES],
+               loc="outside upper center", ncols=5, frameon=False)
+    save(fig, "probabilistic")
 
 
-def dynamic_panel(ax, table: Path, title: str) -> None:
-    data=rows(table)
-    for model in MODELS:
-        rs=[next(x for x in data if x["model"]==model and x["cohort"]=="common_48h" and int(x["horizon"])==h) for h in HORIZONS]
-        ax.plot(HORIZONS,[float(r["dynamic_mae_mean"]) for r in rs],marker="o",lw=1.5,color=COLOR[model],label=LABEL[model])
-    ax.set(title=title,xlabel="Forecast horizon (hours)",ylabel="DynamicMAE",xticks=HORIZONS); ax.grid(alpha=.18)
+def temporal():
+    sample = read("temporal_fidelity/observed_variability.csv")
+    summaries = read("deterministic/deterministic_results.csv")
+    fig, axes = plt.subplots(1, 2, figsize=(8.1, 3.2), layout="constrained")
+    keep = ("persistence", "gru", "transformer", "rssm")
+    for i, part in enumerate(SETS):
+        points = sorted((r for r in sample if r["partition"] == part and r["model"] == "persistence"
+                         and r["variable"] == "all" and int(r["variability_tercile"]) >= 0),
+                        key=lambda r: int(r["variability_tercile"]))
+        axes[0].plot(range(3), [float(r["dynamic_mae"]) for r in points],
+                     marker="o", ls=("-", "--")[i], label=SETS[part])
+        for j, model in enumerate(keep):
+            r, = [r for r in summaries if (r["partition"],r["scope"],r["horizon"],r["density"],r["model"])
+                  == (part,"fixed_48","48","all",model)]
+            axes[1].scatter(j+(i-.5)*.14,float(r["change_variance_ratio"]), marker=("s","o")[i],
+                            color=COLORS[model])
+    axes[0].set_xticks(range(3), ("Low", "Middle", "High"))
+    axes[0].set(xlabel="Observed variability stratum", ylabel="Pooled persistence change MAE")
+    axes[0].legend(frameon=False)
+    axes[1].set_xticks(range(4),[NAMES[m] for m in keep],rotation=15)
+    axes[1].set_ylabel("First-difference variance ratio")
+    axes[1].legend(handles=[Line2D([],[],color=".2", marker=m, linestyle="none",label=label)
+                            for m,label in zip(("s","o"),SETS.values())],frameon=False)
+    for ax in axes:
+        ax.spines[["top","right"]].set_visible(False)
+    save(fig, "temporal")
 
 
-def figure3() -> None:
-    fig=plt.figure(figsize=(10.5,7)); gs=fig.add_gridspec(2,2,height_ratios=[1,1.05])
-    a,b,c=fig.add_subplot(gs[0,0]),fig.add_subplot(gs[0,1]),fig.add_subplot(gs[1,:])
-    dynamic_panel(a,ROOT/"outputs/v4_internal/tables/table_3_dynamic_fidelity.csv","Locked Set A")
-    dynamic_panel(b,ROOT/"outputs/v4_external/tables/table_3_dynamic_fidelity.csv","Held-out Set B"); b.legend(frameon=False)
-    width=.36; x=np.arange(len(MODELS))
-    for offset,(scope,path) in zip([-.18,.18],[('Set A',ROOT/'outputs/v4_internal/tables/table_3_dynamic_fidelity.csv'),('Set B',ROOT/'outputs/v4_external/tables/table_3_dynamic_fidelity.csv')]):
-        d=rows(path); vals=[float(next(r for r in d if r['model']==m and r['cohort']=='common_48h' and r['horizon']=='48')['change_variance_ratio_mean']) for m in MODELS]
-        c.bar(x+offset,vals,width,label=scope,color=[COLOR[m] for m in MODELS],alpha=.58 if scope=='Set A' else .95,edgecolor='white')
-    c.axhline(1,color='#111827',ls='--',lw=1); c.set_yscale('log'); c.set_xticks(x, [LABEL[m] for m in MODELS]); c.set_ylabel('Predicted / observed change variance (log scale)'); c.set_title('48 h temporal variability'); c.legend(frameon=False); c.grid(axis='y',alpha=.18)
-    fig.suptitle('Temporal-change accuracy and variability preservation',weight='bold'); fig.tight_layout(); save(fig,'figure3_temporal_dynamics.pdf')
-
-
-def coverage_panel(ax, path: Path, title: str) -> None:
-    d=rows(path); nominal=np.array([.5,.8,.95])
-    for m in MODELS:
-        r=next(x for x in d if x['model']==m and x['cohort']=='common_48h' and x['horizon']=='48')
-        obs=[float(r[f'coverage{int(n*100)}_mean']) for n in nominal]
-        ax.plot(nominal,obs,marker='o',lw=1.5,color=COLOR[m],label=LABEL[m])
-    ax.plot([.45,1],[.45,1],ls='--',color='#111827',lw=1); ax.set(xlim=(.47,.98),ylim=(0,.98),xlabel='Nominal coverage',ylabel='Empirical coverage',title=title); ax.grid(alpha=.18)
-
-
-def figure4() -> None:
-    fig,axes=plt.subplots(1,2,figsize=(10.5,4.2)); coverage_panel(axes[0],ROOT/'outputs/v4_internal/tables/table_4_reliability.csv','Locked Set A'); coverage_panel(axes[1],ROOT/'outputs/v4_external/tables/table_4_reliability.csv','Held-out Set B'); axes[1].legend(frameon=False); fig.suptitle('Conditional predictive interval coverage at 48 h',weight='bold'); fig.tight_layout(); save(fig,'figure4_interval_coverage.pdf')
-
-
-def density_panel(ax,path:Path,title:str,external=False)->None:
-    d=rows(path); groups=['jbi_core_dense','other_le_80pct_missing','sparse_gt80_to_95pct_missing','very_sparse_gt95pct_missing']; gl=['Core dense','Other <=80%','80-95%','>95%']
-    comps=['gru_minus_linear_ar','transformer_minus_linear_ar','rssm_minus_linear_ar']; offs=[-.22,0,.22]
-    key='point_estimate' if external else 'difference'
-    for comp,off,m in zip(comps,offs,['gru','transformer','rssm']):
-        rs=[next(r for r in d if r['density_group']==g and r['comparison']==comp) for g in groups]; y=np.arange(4)+off; val=np.array([float(r[key]) for r in rs]); lo=val-np.array([float(r['ci_low']) for r in rs]); hi=np.array([float(r['ci_high']) for r in rs])-val
-        ax.errorbar(val,y,xerr=np.array([lo,hi]),fmt='o',capsize=2,color=COLOR[m],label=LABEL[m])
-    ax.axvline(0,color='#111827',lw=1); ax.set_yticks(range(4),gl); ax.invert_yaxis(); ax.set(xlabel='48 h nMacroMAE difference vs Linear AR',title=title); ax.grid(axis='x',alpha=.18)
-
-
-def figure5() -> None:
-    fig,axes=plt.subplots(1,2,figsize=(10.5,4.8),sharey=True); density_panel(axes[0],ROOT/'outputs/v4_internal/tables/jbi_density_paired_ci.csv','Locked Set A'); density_panel(axes[1],ROOT/'outputs/v4_external/tables/E6_density_paired_ci.csv','Held-out Set B',True); axes[1].legend(frameon=False); fig.suptitle('Observation-density sensitivity at 48 h',weight='bold'); fig.tight_layout(); save(fig,'figure5_observation_density.pdf')
-
-
-def main() -> None:
-    OUT.mkdir(parents=True,exist_ok=True); style(); figure1(); figure2(); figure3(); figure4(); figure5()
-    print(f"generated 5 figures in {OUT}")
-
-
-if __name__ == '__main__': main()
+if __name__ == "__main__":
+    OUT.mkdir(exist_ok=True)
+    framework()
+    forest()
+    probabilistic()
+    temporal()

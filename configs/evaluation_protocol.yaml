@@ -1,0 +1,30 @@
+original_primary:
+  metric: endpoint State MacroMAE
+  horizon_hours: 48
+  comparison: transformer minus rssm
+  system: internal
+common_48:
+  context_hours: 4
+  future_hours: 48
+  origin_stride_hours: 1
+  predicted_variables: 33
+  primary_candidate_variables: 29
+  endpoint_support_minimum: 100
+  adjacent_pair_support_minimum: 100
+  sensitivity_thresholds: [50, 100, 200]
+bootstrap:
+  original_replicates: 2000
+  deterministic_adjusted_replicates: 50000
+  deterministic_family_size: 16
+  deterministic_adjustment: Bonferroni
+  stochastic_replicates: 2000
+  stochastic_interval: pointwise
+  seed: 4317
+stochastic:
+  training_seeds: [17, 23, 31, 43, 59]
+  horizons_hours: [4, 12, 24, 48]
+  patient_panel_per_system: 64
+  origins_per_patient: 1
+  paths_per_stream: 200
+  independent_streams: [4317, 4973, 5501, 6211]
+  finite_ensemble_score: empirical V-statistic

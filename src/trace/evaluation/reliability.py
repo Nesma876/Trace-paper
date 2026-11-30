@@ -12,4 +12,3 @@ def deterministic_reliability_summary(mae: float) -> dict[str, float | str]:
         "coverage_95": "not_available",
         "interval_width": "not_available",
     }
-

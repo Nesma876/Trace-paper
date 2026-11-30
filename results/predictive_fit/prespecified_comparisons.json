@@ -1,0 +1,25 @@
+{
+  "primary": {
+    "metric": "48h endpoint State MacroMAE",
+    "difference": 0.003596574191361057,
+    "ci": [
+      -0.04242391955056204,
+      0.0622449096643537
+    ],
+    "status": "unresolved"
+  },
+  "secondary": {
+    "metric": "rollout DynamicMAE",
+    "difference": 0.003722092797511234,
+    "ci": [
+      0.00147998587269009,
+      0.00585342297942007
+    ],
+    "finite": 1999,
+    "attempted": 2000,
+    "historical_untraced_interval": [
+      0.00093,
+      0.0065
+    ]
+  }
+}

@@ -14,4 +14,3 @@ def test_persistence_rollout_shapes(tmp_path: Path) -> None:
     metrics = evaluate_rollouts(model, test, [1, 2])
     assert len(metrics) == 2
     assert metrics[0]["mae"] >= 0
-

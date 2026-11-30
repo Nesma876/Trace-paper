@@ -13,4 +13,3 @@ def mean_confidence_interval(values: list[float]) -> dict[str, float]:
     variance = sum((value - mean) ** 2 for value in values) / (len(values) - 1)
     half = 1.96 * (variance ** 0.5) / (len(values) ** 0.5)
     return {"mean": mean, "lower": mean - half, "upper": mean + half}
-

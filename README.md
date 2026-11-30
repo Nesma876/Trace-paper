@@ -1,64 +1,40 @@
-# TRACE: reviewer reproducibility repository
+# TRACE: A Multi-Axis Evaluation of Temporal Fidelity and Predictive Uncertainty in Clinical Trajectory Models
 
-This repository accompanies the manuscript **Beyond One-Step Accuracy: Evaluating Clinical Time-Series Models for Reliable Recursive Simulation Across Hospital Systems**, prepared for *Informatics in Medicine Unlocked*.
+TRACE evaluates clinical time-series forecasts under partial observation. It aligns forecast origins, observed targets, and patient-level inference so that point accuracy, change errors, variability, and probabilistic scores can be interpreted on their own terms.
 
-TRACE evaluates whether clinical time-series models selected by one-step predictive fit remain suitable for recursive simulation. It compares Linear AR, GRU, Transformer, and RSSM models across predictive fit, recursive state fidelity, temporal-change error, temporal variability, conditional interval reliability, and observation-density sensitivity.
+## Framework and study
 
-## What reviewers can reproduce
+The five evaluation axes are one-step predictive fit, recursive endpoint fidelity, temporal fidelity, conditional uncertainty, and observation-density sensitivity. Patient eligibility, observation counts, weighting, and hospital system define the scope of each comparison. Forecasts use linear AR, GRU, Transformer, RSSM, and persistence. Learned models support recursive predictive means and sampled paths. Persistence also supplies an exploratory point-mass distribution.
 
-The repository provides:
+The study uses [PhysioNet Challenge 2019 v1.0.0](https://doi.org/10.13026/v64v-d857). Set A contains patient-disjoint training, validation and evaluation records. Set B is a held-out hospital system of the same dataset. Common-48 deterministic comparisons use all eligible forecast origins. Stochastic comparisons use one origin per patient from separate 64-patient panels and evaluate prefixes at 4, 12, 24 and 48 hours. See [design](docs/EXPERIMENTAL_DESIGN.md) and [metrics](docs/METRICS.md).
 
-- the model and evaluation implementation;
-- frozen preprocessing, state-schema, scoring, and evaluation configurations;
-- aggregate internal and held-out-hospital results;
-- the 59-item numerical reconciliation table;
-- scripts for integrity checks and figure regeneration;
-- synthetic and unit tests for implementation behavior (99 public tests plus three explicitly skipped historical-commit checks);
-- the complete LaTeX manuscript and five vector figures.
+## Main findings
 
-Run the lightweight integrity check from the repository root:
+- The prespecified Transformer-minus-RSSM 48-hour endpoint contrast was 0.00360, with 95% CI [−0.04242, 0.06224]. The hypothesized reversal remains unresolved.
+- Persistence had lower 48-hour endpoint State MacroMAE and rollout DynamicMAE in all 16 Bonferroni-adjusted matched contrasts, while predicting zero temporal variation.
+- GRU, Transformer, and RSSM improved CRPS and masked Energy Score over exploratory point-mass persistence at all four horizons in both reduced panels. These 48 intervals are pointwise and use different support from the deterministic comparisons.
+- Equal patient weighting gave a small, unresolved Set A Transformer contrast. For Set A MAP, persistence MAE was 12.82 mm Hg and Transformer MAE was 11.62 mm Hg on matched observed endpoints. Thus the macro-average result does not extend to every variable.
+- The directions replicated on the named supports in the two hospital systems. Broader Set B horizon-specific learned pairings, locked calibration, and clinical utility remain unestablished.
 
-```powershell
-py -3.12 scripts/verify_public_repository.py
+## Repository and quick start
+
+- `src/trace/` contains models, preprocessing and evaluation kernels.
+- `configs/` contains the frozen scientific specifications.
+- `scripts/` contains data-access entry points and aggregate verification.
+- `results/` and `figures/` contain downloadable aggregate evidence and vector figures.
+- `docs/` and `splits/` document reproducibility and restrictions.
+
+From the repository root in a Python 3.12 environment:
+
+```sh
+python -m pip install -e ".[test]"
+python -m pytest -q
+python scripts/verify_aggregates.py
+python scripts/generate_figures.py
 ```
 
-Verify the 59 reported values and included aggregate artifacts:
+These commands use synthetic tests and aggregate artifacts. Use the [reproduction guide](docs/REPRODUCIBILITY.md) for authorized data reconstruction and exact-checkpoint scope. Individual data, split memberships, forecasts, and checkpoints are excluded. The scientific methods are documented in this repository.
 
-```powershell
-py -3.12 scripts/verify_release.py
-```
+## Citation and license
 
-Regenerate the five figures from the included aggregate tables:
-
-```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements-lock.txt
-.\.venv\Scripts\python.exe scripts/generate_figures.py
-```
-
-Linux and macOS users can replace the interpreter paths with `python3` and `.venv/bin/python`.
-
-## Data and privacy boundary
-
-The study uses PhysioNet/Computing in Cardiology Challenge 2019 v1.0.0 (DOI `10.13026/v64v-d857`). Obtain the records directly from PhysioNet under its terms. This repository contains no raw clinical records, patient identifiers, patient-level split assignments, or patient-level sufficient statistics.
-
-The deterministic Set A split uses seed 4317. Expected counts and the verification hash are documented in `splits/README.md`, allowing authorized users to reconstruct the split locally without publishing patient identifiers.
-
-## Checkpoints and exact reruns
-
-Model checkpoints are deliberately excluded because redistribution rights have not been established. The included code and configurations support methodological inspection and fresh retraining by authorized users, while aggregate artifacts support exact checking of the reported tables and figures. The repository therefore enables transparent analytical reproduction, but it does not claim bit-for-bit reproduction of inference from the original trained weights.
-
-## Scientific scope
-
-The study is a fixed-configuration evaluation, not a new architecture or a clinical-deployment claim. Set B represents a second hospital system within the same PhysioNet benchmark, not an independent external dataset. No causal, counterfactual, treatment-response, or bedside validity is asserted.
-
-## Manuscript
-
-- `manuscript/TRACE_IMU_final.tex`: editable LaTeX source.
-- `manuscript/TRACE_IMU_final.pdf`: compiled reviewer manuscript.
-- `manuscript/TRACE_IMU_references.bib`: bibliography.
-- `manuscript/figures/`: publication figures.
-
-## License
-
-The MIT license covers repository code only. PhysioNet data remain governed by their original terms. No license or redistribution claim is made for excluded model checkpoints.
+Cite the TRACE software using [CITATION.cff](CITATION.cff) and cite the PhysioNet resource separately under its terms. The software uses the [MIT License](LICENSE).

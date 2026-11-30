@@ -331,4 +331,3 @@ def _corr(xs: list[float], ys: list[float]) -> float:
     den_x = math.sqrt(sum((x - mx) ** 2 for x in xs))
     den_y = math.sqrt(sum((y - my) ** 2 for y in ys))
     return num / (den_x * den_y) if den_x and den_y else 0.0
-

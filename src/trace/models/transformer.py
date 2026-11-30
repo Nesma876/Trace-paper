@@ -2,4 +2,3 @@
 
 class ActionConditionedTransformer:
     """Placeholder for the action-conditioned temporal Transformer."""
-

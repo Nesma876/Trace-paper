@@ -70,4 +70,3 @@ def paired_difference_ci(rows: list[dict[str, Any]], model_a: str, model_b: str,
         "ci_high": high,
         "n_pairs": len(diffs),
     }
-

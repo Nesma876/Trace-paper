@@ -36,4 +36,3 @@ def test_transformer_features_are_causal() -> None:
 def test_all_v1_models_construct() -> None:
     for name in ["linear_ar", "gru", "transformer", "rssm"]:
         assert build_model(name).name == name
-

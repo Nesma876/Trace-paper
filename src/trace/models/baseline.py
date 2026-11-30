@@ -47,4 +47,3 @@ class PersistenceModel:
         model = cls()
         model.global_means = payload["global_means"]
         return model
-

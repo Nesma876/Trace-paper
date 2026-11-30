@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use this software, cite it using this metadata."
+title: "TRACE: A Multi-Axis Evaluation of Temporal Fidelity and Predictive Uncertainty in Clinical Trajectory Models"
+type: software
+authors:
+  - family-names: Settouti
+    given-names: Nesma
+    orcid: "https://orcid.org/0000-0003-0460-9713"
+  - family-names: Hamza-Cherif
+    given-names: Souaad
+  - family-names: Bechar
+    given-names: Mohammed El Amine
+version: "1.0.0"
+repository-code: "https://github.com/Nesma876/Trace-paper"
+license: MIT

@@ -37,4 +37,3 @@ class SyntheticPhysiologySimulator:
             trajectories.append(self.rollout(sequence, len(sequence)))
         self.reset(origin)
         return trajectories
-

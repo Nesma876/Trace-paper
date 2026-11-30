@@ -1,0 +1,7 @@
+# Experimental design
+
+The four frozen model families were AR, GRU, Transformer, and RSSM. Five training seed labels were 17, 23, 31, 43 and 59. AR weights were identical across labels. Neural selection used observed-target one-step Gaussian validation NLL. Set A had 14,198 training, 3,011 validation and 3,127 test records. No Set B records were used in fitting or selection.
+
+Four hourly context rows condition forecasts. For common-48 analysis an origin requires 48 future rows. Deterministic analysis uses an hourly stride and all qualifying origins. The masks, range policies and observed-value normalization apply to 33 variables. On historical Set A support, 29 variables passed the common-horizon rule. Set B applied the same candidate mask and observed-count thresholds. Persistence repeats each variable's most recent genuine observation and falls back to the frozen training mean.
+
+The prespecified one-step versus 48-hour endpoint hypothesis was assessed separately. The additional matched deterministic and exploratory stochastic analyses were designed after historical test outcomes were known. They reused frozen model configurations. Stochastic panels select one eligible origin per patient, then sample 64 eligible patients per system. Scores use 200 trajectories per stream, four independent random streams, and masked horizon prefixes. RSSM resets and samples its latent prior over the current context at each rollout step. Full clinical calibration was outside the qualified score scope.

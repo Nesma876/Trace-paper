@@ -25,4 +25,3 @@ def test_rssm_prior_rollout_does_not_require_targets() -> None:
     assert mu.shape == (2, 5, 7)
     assert logvar.shape == (2, 5, 7)
     assert kl.shape == (2, 5)
-

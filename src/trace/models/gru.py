@@ -2,4 +2,3 @@
 
 class ActionConditionedGRU:
     """Placeholder for the action-conditioned GRU."""
-

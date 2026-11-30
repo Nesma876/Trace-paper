@@ -19,4 +19,3 @@ class Simulator(Protocol):
 
     def branch(self, actions: list[list[dict[str, float]]]) -> list[list[dict[str, float]]]:
         ...
-
