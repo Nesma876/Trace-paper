@@ -1,4 +1,4 @@
-"""Regenerate the R6bis vector figures from verified aggregate tables."""
+"""Regenerate the TRACE vector figures from verified aggregate tables."""
 import csv
 from pathlib import Path
 import matplotlib
@@ -28,26 +28,36 @@ def save(fig, name):
 
 
 def framework():
-    fig, ax = plt.subplots(figsize=(8.8, 5.0), layout="constrained")
+    fig, ax = plt.subplots(figsize=(8.9, 5.1), layout="constrained")
     ax.set(xlim=(0, 1), ylim=(0, 1))
     ax.axis("off")
-    rows = [
-        (.94, .09, "Partially observed clinical trajectories", "Patient histories · forecast origins · observed target masks"),
-        (.77, .11, "Forecast representations", "Recursive means     |     Sampled path distributions     |     Persistence"),
-        (.58, .16, "Five TRACE evaluation axes", "One-step fit     |     Endpoint state fidelity     |     Temporal fidelity\nConditional uncertainty and sample scores     |     Observation-density sensitivity"),
-        (.36, .14, "Paired inference and robustness", "Common support · patient and seed pairing\nCohort rules · aggregation · held-out hospital system"),
-        (.16, .11, "Multidimensional evaluation profile", "Scores · contrasts · intervals · contributing patients and observations"),
-    ]
-    for i, (y, h, heading, body) in enumerate(rows):
-        bg = "#E6F0F5" if i % 2 == 0 else "#F1F4F6"
-        ax.add_patch(FancyBboxPatch((.08, y-h/2), .84, h, boxstyle="round,pad=.012",
-                                   ec="#355268", fc=bg, lw=1.15))
-        ax.text(.5, y+.025, heading, ha="center", va="center", fontsize=12, weight="bold", color="#16334A")
-        ax.text(.5, y-.025, body, ha="center", va="center", fontsize=9.4, color="#233746")
-        if i < len(rows)-1:
-            next_y, next_h = rows[i+1][:2]
-            ax.annotate("", (.5, next_y+next_h/2+.013), (.5, y-h/2-.013),
-                        arrowprops=dict(arrowstyle="-|>", color="#355268", lw=1.1))
+
+    def box(x, y, w, h, title, body, color):
+        ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=.01",
+                                   fc=color, ec="#456075", lw=.9))
+        ax.text(x+w/2, y+h*.75, title, ha="center", va="center", weight="bold", fontsize=11)
+        ax.text(x+w/2, y+h*.35, body, ha="center", va="center", fontsize=10)
+
+    def arrow(x, y, to_y):
+        ax.annotate("", xy=(x, to_y), xytext=(x, y),
+                    arrowprops={"arrowstyle": "->", "color": "#456075"})
+
+    box(.03, .84, .94, .13, "Partially observed clinical records",
+        "Causal history · eligible origins · observed scoring coordinates", "#EAF3F9")
+    box(.03, .51, .44, .23, "Learned forecast representations",
+        "Recursive learned means\nLearned sampled distributions", "#EEF5F2")
+    box(.53, .51, .44, .23, "Reference forecasts",
+        "Point-mass persistence\nMarginal Gaussian persistence\nCorrelated Gaussian persistence", "#F7F2E6")
+    for x in (.25, .75):
+        arrow(x, .825, .755)
+        arrow(x, .495, .445)
+    box(.03, .27, .94, .16, "Five TRACE axes",
+        "One-step predictive fit · Recursive state fidelity · Temporal fidelity\n"
+        "Conditional uncertainty · Observation-density sensitivity", "#EAF3F9")
+    arrow(.5, .255, .2)
+    box(.03, .035, .94, .15, "Cross-cutting evaluation dimensions",
+        "Baseline strength · Horizon · Aggregation · Cohort · Hospital system\n"
+        "Paired patient-level contrasts with explicit support and uncertainty", "#F2F2F2")
     save(fig, "framework")
 
 

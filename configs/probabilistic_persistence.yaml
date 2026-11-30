@@ -1,0 +1,24 @@
+protocol: probabilistic_persistence
+study_role: exploratory extension after historical outcomes
+preprocessing: frozen Set A training scaler and causal last observation
+fit: Set A train, one eligible origin per patient
+calibration: even-indexed sorted Set A validation records
+qualification: odd-indexed sorted Set A validation records
+minimum_observed_patients: 20
+minimum_sd: 0.001
+candidate_scale_multipliers: [1, 0.5, 0.75, 1.25, 1.5, 2]
+selected_scale: 1
+correlation_shrinkage: 0.25
+horizons: [4, 12, 24, 48]
+panel_patients_per_system: 64
+panel_seed: 4317
+paths_per_stream: 200
+streams: [4317, 4973, 5501, 6211]
+score_estimator: finite ensemble V-statistic
+pointwise_bootstrap_draws: 2000
+simultaneous_bootstrap_draws: 50000
+principal_family_size: 16
+principal_horizon: 48
+principal_references:
+  crps: gaussian
+  energy: correlated

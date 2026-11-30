@@ -1,40 +1,67 @@
-# TRACE: A Multi-Axis Evaluation of Temporal Fidelity and Predictive Uncertainty in Clinical Trajectory Models
+# TRACE
 
-TRACE evaluates clinical time-series forecasts under partial observation. It aligns forecast origins, observed targets, and patient-level inference so that point accuracy, change errors, variability, and probabilistic scores can be interpreted on their own terms.
+**A multi-axis evaluation of clinical trajectory models against deterministic and probabilistic baselines**
 
-## Framework and study
+TRACE evaluates recursive clinical trajectory forecasts under partial observation. It brings together point accuracy, temporal fidelity, predictive distribution quality, and sensitivity to observation density.
 
-The five evaluation axes are one-step predictive fit, recursive endpoint fidelity, temporal fidelity, conditional uncertainty, and observation-density sensitivity. Patient eligibility, observation counts, weighting, and hospital system define the scope of each comparison. Forecasts use linear AR, GRU, Transformer, RSSM, and persistence. Learned models support recursive predictive means and sampled paths. Persistence also supplies an exploratory point-mass distribution.
+## Evaluation framework
 
-The study uses [PhysioNet Challenge 2019 v1.0.0](https://doi.org/10.13026/v64v-d857). Set A contains patient-disjoint training, validation and evaluation records. Set B is a held-out hospital system of the same dataset. Common-48 deterministic comparisons use all eligible forecast origins. Stochastic comparisons use one origin per patient from separate 64-patient panels and evaluate prefixes at 4, 12, 24 and 48 hours. See [design](docs/EXPERIMENTAL_DESIGN.md) and [metrics](docs/METRICS.md).
+TRACE organizes evaluation around five axes:
+
+- One-step predictive fit
+- Recursive state fidelity
+- Temporal fidelity
+- Predictive uncertainty
+- Observation-density sensitivity
+
+Baseline strength, forecast horizon, observation support, aggregation, and hospital system shape how the results are interpreted across all five axes.
+
+## Forecasting models
+
+TRACE evaluates linear autoregression (AR), a gated recurrent unit (GRU), Transformer, and a recurrent state-space model (RSSM).
+
+## Reference forecasts
+
+TRACE compares learned forecasts with three last-observation persistence references:
+
+- Point-mass persistence
+- Marginal Gaussian persistence
+- Correlated Gaussian persistence
+
+Gaussian reference parameters are estimated exclusively from Set A development data.
+
+## Clinical benchmark
+
+The study uses [PhysioNet/Computing in Cardiology Challenge 2019 v1.0.0](https://doi.org/10.13026/v64v-d857). Set A uses patient-disjoint development and evaluation partitions. Set B is a held-out hospital system within the same benchmark.
+
+Deterministic and probabilistic comparisons use explicit forecast-origin rules, observed-coordinate masks, and paired patient-level inference. Probabilistic evaluation uses 64 patients per system, one frozen origin per patient, and forecast prefixes of 4, 12, 24, and 48 hours. [Experimental design](docs/EXPERIMENTAL_DESIGN.md)
 
 ## Main findings
 
-- The prespecified Transformer-minus-RSSM 48-hour endpoint contrast was 0.00360, with 95% CI [−0.04242, 0.06224]. The hypothesized reversal remains unresolved.
-- Persistence had lower 48-hour endpoint State MacroMAE and rollout DynamicMAE in all 16 Bonferroni-adjusted matched contrasts, while predicting zero temporal variation.
-- GRU, Transformer, and RSSM improved CRPS and masked Energy Score over exploratory point-mass persistence at all four horizons in both reduced panels. These 48 intervals are pointwise and use different support from the deterministic comparisons.
-- Equal patient weighting gave a small, unresolved Set A Transformer contrast. For Set A MAP, persistence MAE was 12.82 mm Hg and Transformer MAE was 11.62 mm Hg on matched observed endpoints. Thus the macro-average result does not extend to every variable.
-- The directions replicated on the named supports in the two hospital systems. Broader Set B horizon-specific learned pairings, locked calibration, and clinical utility remain unestablished.
+- The prespecified Transformer-minus-RSSM 48-hour endpoint contrast was 0.00360 (95% CI −0.04242 to 0.06224), leaving the hypothesized reversal unresolved.
+- Point persistence had lower endpoint and temporal-change errors in all 16 adjusted deterministic comparisons at 48 hours.
+- Adding Gaussian dispersion around the unchanged persistence center reduced 48-hour continuous ranked probability score (CRPS) by 24.7% in Set A and 25.0% in Set B.
+- Across the 16 adjusted 48-hour comparisons against Gaussian persistence, five favored persistence, eleven were unresolved, and none favored a learned forecast. Some exploratory four-hour comparisons favored GRU or Transformer.
 
-## Repository and quick start
+## Reproducibility
 
-- `src/trace/` contains models, preprocessing and evaluation kernels.
-- `configs/` contains the frozen scientific specifications.
-- `scripts/` contains data-access entry points and aggregate verification.
-- `results/` and `figures/` contain downloadable aggregate evidence and vector figures.
-- `docs/` and `splits/` document reproducibility and restrictions.
+The repository provides the scientific implementation, configurations, aggregate evaluation results, statistical procedures, supplementary aggregate tables, and figure-generation scripts.
 
-From the repository root in a Python 3.12 environment:
+From the repository root in a Python 3.12 environment with a platform-appropriate PyTorch build:
 
 ```sh
 python -m pip install -e ".[test]"
 python -m pytest -q
 python scripts/verify_aggregates.py
+python scripts/verify_persistence_aggregates.py
 python scripts/generate_figures.py
+python scripts/generate_persistence_exhibits.py exhibit_output results/probabilistic_persistence
 ```
 
-These commands use synthetic tests and aggregate artifacts. Use the [reproduction guide](docs/REPRODUCIBILITY.md) for authorized data reconstruction and exact-checkpoint scope. Individual data, split memberships, forecasts, and checkpoints are excluded. The scientific methods are documented in this repository.
+These commands verify the released code and aggregate evidence. Exact historical replay requires separately authorized data and artifacts. [Reproduction guide](docs/REPRODUCIBILITY.md) · [Supplementary file inventory](supplementary/file_inventory.csv) · [Limitations](docs/LIMITATIONS.md)
 
-## Citation and license
+## Authors, citation, and license
 
-Cite the TRACE software using [CITATION.cff](CITATION.cff) and cite the PhysioNet resource separately under its terms. The software uses the [MIT License](LICENSE).
+Nesma Settouti, Souaad Hamza-Cherif, and Mohammed El Amine Bechar.
+
+Cite the software using [CITATION.cff](CITATION.cff) and cite PhysioNet separately. The code is distributed under the [MIT License](LICENSE).
