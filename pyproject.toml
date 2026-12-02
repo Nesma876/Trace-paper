@@ -19,5 +19,5 @@ Repository = "https://github.com/Nesma876/Trace-paper"
 where = ["src"]
 
 [tool.pytest.ini_options]
-pythonpath = ["src"]
+pythonpath = ["src", "scripts/workflow"]
 testpaths = ["tests"]

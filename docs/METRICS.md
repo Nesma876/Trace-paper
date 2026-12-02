@@ -1,7 +1,0 @@
-# Metrics and support
-
-An endpoint error is the absolute forecast residual at the scored horizon. State MacroMAE pools errors and observed counts within each supported variable, then averages variables equally. DynamicMAE uses absolute residuals of adjacent first differences from forecast hours 1 to h, restricted to observed pairs within an origin. The variance ratio divides predicted by observed first-difference population variance on the same pairs and omits undefined ratios. Endpoint state sums cannot recover a whole-rollout state metric.
-
-Conditional Gaussian coverage is evaluated at 50%, 80%, and 95% along deterministic mean paths. It does not measure coverage of a sampled trajectory distribution. Observation-density sensitivity groups variables using training observation rates. Observation weighting gives each observed cell equal weight. Patient-balanced error averages endpoint errors within patients first and then gives patients equal weight. Native-unit absolute error multiplies standardized residuals by the training scale.
-
-Scalar CRPS is the mean member-to-target absolute distance less half the mean of all ordered member distances, pooled across observed cells of the horizon prefix. Masked Energy Score uses the same empirical V-statistic form on the Euclidean distance of each observed trajectory, divided by the square root of its observed dimension and averaged across contributing patients. For deterministic persistence the pair term vanishes. Neither score verifies full temporal dependence or calibration.

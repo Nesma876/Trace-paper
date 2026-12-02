@@ -1,8 +1,0 @@
-candidate,seed,epoch,gate,passed
-B2,17,4,one_hour_mae,True
-B2,17,4,floor_frequency,False
-B2,17,4,standardized_rms,False
-B2,17,4,coverage,False
-B2,17,4,width,True
-B2,17,4,proper_scores,False
-B2,17,4,convergence,True

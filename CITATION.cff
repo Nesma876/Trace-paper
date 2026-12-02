@@ -1,14 +1,13 @@
 cff-version: 1.2.0
-message: "If you use this software, cite it using this metadata."
-title: "TRACE: A multi-axis evaluation of clinical trajectory models against deterministic and probabilistic baselines"
+message: "If you use this software, please cite it using these metadata."
+title: "Beyond Endpoint Accuracy: Evaluating Levels, Temporal Changes, and Uncertainty in Partially Observed Clinical Trajectories"
 type: software
 authors:
-  - family-names: Settouti
-    given-names: Nesma
-  - family-names: Hamza-Cherif
-    given-names: Souaad
-  - family-names: Bechar
-    given-names: Mohammed El Amine
-version: "1.1.0"
+  - given-names: Nesma
+    family-names: Settouti
+  - given-names: Souaad
+    family-names: Hamza-Cherif
+  - given-names: Mohammed El Amine
+    family-names: Bechar
 repository-code: "https://github.com/Nesma876/Trace-paper"
 license: MIT
